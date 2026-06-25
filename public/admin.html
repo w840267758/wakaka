@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理系统</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f7; color: #1d1d1f; }
+    
+    .login-container { max-width: 400px; margin: 100px auto; padding: 40px; background: white; border-radius: 16px; box-shadow: 0 2px 20px rgba(0,0,0,0.1); }
+    .login-header { text-align: center; margin-bottom: 32px; }
+    .login-header h1 { font-size: 24px; font-weight: 600; margin-bottom: 8px; }
+    .login-header p { color: #86868b; font-size: 14px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+    .form-group input { width: 100%; padding: 12px 16px; font-size: 16px; border: 1px solid #d6d6d6; border-radius: 8px; background: #fafafa; }
+    .form-group input:focus { outline: none; border-color: #0071e3; background: white; }
+    .btn { padding: 12px 20px; font-size: 16px; font-weight: 500; border: none; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+    .btn-primary { background: #0071e3; color: white; }
+    .btn-primary:hover { background: #0077ed; }
+    .btn-secondary { background: transparent; color: #0071e3; border: 1px solid #0071e3; }
+    .btn-danger { background: #ff3b30; color: white; }
+    .error-message { color: #ff3b30; font-size: 13px; margin-top: 8px; display: none; }
+    .error-message.show { display: block; }
+
+    .dashboard-container { min-height: 100vh; display: flex; }
+    .sidebar { width: 240px; background: #1d1d1f; color: white; padding: 20px 0; position: fixed; height: 100vh; }
+    .sidebar-header { padding: 0 20px 20px; border-bottom: 1px solid #3a3a3c; margin-bottom: 20px; }
+    .sidebar-header h2 { font-size: 18px; font-weight: 600; }
+    .sidebar-menu { list-style: none; }
+    .sidebar-menu li { margin-bottom: 4px; }
+    .sidebar-menu a { display: flex; align-items: center; padding: 12px 20px; color: #86868b; text-decoration: none; font-size: 14px; }
+    .sidebar-menu a:hover { background: #3a3a3c; color: white; }
+    .sidebar-menu a.active { background: #0071e3; color: white; }
+    .main-content { margin-left: 240px; flex: 1; padding: 24px; }
+    .content-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .content-header h1 { font-size: 24px; font-weight: 600; }
+    .btn-logout { background: transparent; color: #0071e3; border: 1px solid #0071e3; padding: 8px 16px; border-radius: 20px; font-size: 14px; cursor: pointer; }
+    .card { background: white; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .table { width: 100%; border-collapse: collapse; }
+    .table th, .table td { padding: 12px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+    .table th { font-weight: 600; color: #86868b; font-size: 12px; }
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+    .badge-published { background: #34c759; color: white; }
+    .badge-pending { background: #ff9500; color: white; }
+    .btn-action { padding: 6px 12px; border: none; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .btn-edit { background: #0071e3; color: white; margin-right: 8px; }
+    .btn-delete { background: #ff3b30; color: white; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+    textarea { width: 100%; padding: 12px 16px; font-size: 14px; border: 1px solid #d6d6d6; border-radius: 8px; background: #fafafa; min-height: 100px; font-family: inherit; }
+    select { width: 100%; padding: 12px 16px; font-size: 14px; border: 1px solid #d6d6d6; border-radius: 8px; background: #fafafa; }
+    .module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .module-card { background: white; border-radius: 12px; padding: 20px; cursor: pointer; transition: transform 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .module-card:hover { transform: translateY(-4px); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+    .module-card .icon { font-size: 32px; margin-bottom: 12px; }
+    .module-card h4 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    .module-card p { font-size: 12px; color: #86868b; }
+    .module-card button { margin-top: 12px; width: 100%; }
+    
+    .upload-area { border: 2px dashed #d6d6d6; border-radius: 12px; padding: 32px; text-align: center; cursor: pointer; margin-bottom: 16px; }
+    .upload-area:hover { border-color: #0071e3; }
+    .image-preview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+    .image-item { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #f0f0f0; }
+    .image-item img { width: 100%; height: 100%; object-fit: cover; }
+    .image-item .remove-btn { position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.6); color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; }
+    
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+    .modal-overlay.show { display: flex; }
+    .modal { background: white; border-radius: 16px; width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; border-bottom: 1px solid #f0f0f0; }
+    .modal-header h3 { font-size: 18px; font-weight: 600; }
+    .modal-header button { background: none; border: none; font-size: 20px; cursor: pointer; color: #86868b; }
+    .modal-body { padding: 24px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 12px; padding: 20px 24px; border-top: 1px solid #f0f0f0; }
+    
+    .preview-img { max-width: 200px; max-height: 150px; border-radius: 8px; display: none; }
+    .no-img { display: flex; align-items: center; justify-content: center; width: 200px; height: 100px; background: #f5f5f7; border-radius: 8px; color: #86868b; font-size: 13px; }
+    
+    .product-images-preview { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .news-images-preview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    
+    .editor-toolbar { display: flex; gap: 4px; margin-bottom: 8px; padding: 8px; background: #f5f5f7; border-radius: 8px; }
+    .editor-btn { padding: 4px 8px; border: none; background: white; border-radius: 4px; cursor: pointer; font-size: 14px; }
+    .editor-btn:hover { background: #0071e3; color: white; }
+    
+    .feature-item { display: flex; gap: 8px; margin-bottom: 8px; }
+    .feature-item input { flex: 1; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    const API_BASE = '';
+
+    async function fetchApi(url, options = {}) {
+      const token = localStorage.getItem('admin_token');
+      const headers = { 'Content-Type': 'application/json', ...options.headers };
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+      const response = await fetch(API_BASE + url, { ...options, headers });
+      return response.json();
+    }
+
+    async function uploadImage(file) {
+      try {
+        const token = localStorage.getItem('admin_token');
+        if (!token) {
+          throw new Error('请先登录');
+        }
+        
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        const response = await fetch(API_BASE + '/api/admin/upload', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + token },
+          body: formData
+        });
+        
+        if (!response.ok) {
+          throw new Error('上传失败，状态码: ' + response.status);
+        }
+        
+        const result = await response.json();
+        if (result.url) {
+          result.fileUrl = result.url;
+        }
+        return result;
+      } catch (error) {
+        console.error('图片上传错误:', error);
+        throw error;
+      }
+    }
+
+    async function login() {
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const errorEl = document.getElementById('login-error');
+      errorEl.classList.remove('show');
+      
+      if (!username || !password) {
+        errorEl.textContent = '请输入用户名和密码';
+        errorEl.classList.add('show');
+        return;
+      }
+      
+      const result = await fetchApi('/api/login', { method: 'POST', body: JSON.stringify({ username, password }) });
+      if (result.token) {
+        localStorage.setItem('admin_token', result.token);
+        localStorage.setItem('admin_user', JSON.stringify(result.user));
+        renderDashboard();
+      } else {
+        errorEl.textContent = result.error || '登录失败';
+        errorEl.classList.add('show');
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('admin_token');
+      localStorage.removeItem('admin_user');
+      renderLogin();
+    }
+
+    function renderLogin() {
+      document.getElementById('app').innerHTML = `
+        <div class="login-container">
+          <div class="login-header">
+            <h1>管理系统</h1>
+            <p>请登录以管理网站内容</p>
+          </div>
+          <div class="form-group">
+            <label>用户名</label>
+            <input type="text" id="username" value="admin" />
+          </div>
+          <div class="form-group">
+            <label>密码</label>
+            <input type="password" id="password" />
+          </div>
+          <button class="btn btn-primary" onclick="login()" style="width:100%;">登录</button>
+          <div id="login-error" class="error-message">用户名或密码错误</div>
+        </div>
+      `;
+      
+      document.getElementById('password').addEventListener('keyup', e => {
+        if (e.key === 'Enter') login();
+      });
+    }
+
+    function renderDashboard() {
+      const user = JSON.parse(localStorage.getItem('admin_user') || '{}');
+      document.getElementById('app').innerHTML = `
+        <div class="dashboard-container">
+          <div class="sidebar">
+            <div class="sidebar-header"><h2>管理系统</h2></div>
+            <ul class="sidebar-menu">
+              <li><a href="#" onclick="renderModuleEditor('homepage')">🏠 首页配置</a></li>
+              <li><a href="#" onclick="renderModuleEditor('about')">📋 关于我们</a></li>
+              <li><a href="#" onclick="renderModuleEditor('technology')">🔬 技术实力</a></li>
+              <li><a href="#" onclick="renderModuleEditor('contact')">� 联系我们</a></li>
+              <li><a href="#" onclick="renderProducts()">📤 产品管理</a></li>
+              <li><a href="#" onclick="renderNewsManagement()">📰 新闻管理</a></li>
+              <li><a href="#" onclick="renderLogs()">📋 操作日志</a></li>
+            </ul>
+          </div>
+          <div class="main-content">
+            <div class="content-header">
+              <h1 id="page-title">内容管理</h1>
+              <div>
+                <span style="margin-right:16px;color:#86868b">欢迎, ${user.username}</span>
+                <button class="btn-logout" onclick="logout()">退出登录</button>
+              </div>
+            </div>
+            <div id="page-content"></div>
+          </div>
+        </div>
+      `;
+      renderModuleEditor('homepage');
+    }
+
+    async function renderModuleEditor(moduleId) {
+      const menuIndex = { homepage: 0, about: 1, technology: 2, contact: 3 }[moduleId];
+      if (menuIndex !== undefined) {
+        updateActiveMenu(menuIndex);
+      }
+      document.getElementById('page-title').textContent = '编辑内容';
+      document.getElementById('page-content').innerHTML = '<div style="text-align:center;padding:40px;">加载中...</div>';
+      
+      const moduleData = await fetchApi('/api/admin/' + moduleId);
+      let formHtml = '';
+      
+      switch(moduleId) {
+        case 'homepage':
+          formHtml = `
+            <div class="form-group">
+              <label>精选产品数量</label>
+              <input type="number" id="edit-featured_products_count" value="${moduleData.featured_products_count || 3}" />
+            </div>
+            <div class="form-group">
+              <label>企业优势数量</label>
+              <input type="number" id="edit-features_count" value="${moduleData.features_count || 6}" />
+            </div>
+            <div class="form-group">
+              <label>新闻展示数量</label>
+              <input type="number" id="edit-news_count" value="${moduleData.news_count || 3}" />
+            </div>
+            <div class="form-group">
+              <label>产品区域背景图</label>
+              <div style="margin-bottom:12px;">
+                <img id="preview-products_bg" src="${moduleData.products_bg || ''}" class="preview-img" />
+                <div id="no-products_bg" class="no-img">${moduleData.products_bg ? '' : '暂无图片'}</div>
+              </div>
+              <div style="display:flex;gap:12px;">
+                <input type="text" id="edit-products_bg" value="${moduleData.products_bg || ''}" placeholder="图片URL" style="flex:1;" />
+                <button class="btn btn-secondary" onclick="triggerUpload('products_bg')">上传图片</button>
+                <input type="file" id="upload-products_bg" style="display:none;" accept="image/*" onchange="handleUpload(this, 'products_bg')" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>关于我们区域图片</label>
+              <div style="margin-bottom:12px;">
+                <img id="preview-about_image" src="${moduleData.about_image || ''}" class="preview-img" />
+                <div id="no-about_image" class="no-img">${moduleData.about_image ? '' : '暂无图片'}</div>
+              </div>
+              <div style="display:flex;gap:12px;">
+                <input type="text" id="edit-about_image" value="${moduleData.about_image || ''}" placeholder="图片URL" style="flex:1;" />
+                <button class="btn btn-secondary" onclick="triggerUpload('about_image')">上传图片</button>
+                <input type="file" id="upload-about_image" style="display:none;" accept="image/*" onchange="handleUpload(this, 'about_image')" />
+              </div>
+            </div>
+          `;
+          break;
+        case 'about':
+          formHtml = `
+            <div class="form-group">
+              <label>标题</label>
+              <input type="text" id="edit-title" value="${moduleData.title || ''}" />
+            </div>
+            <div class="form-group">
+              <label>描述</label>
+              <textarea id="edit-description">${moduleData.description || ''}</textarea>
+            </div>
+            <div class="form-group">
+              <label>图片URL</label>
+              <div style="margin-bottom:12px;">
+                <img id="preview-about_img" src="${moduleData.image_url || ''}" class="preview-img" />
+                <div id="no-about_img" class="no-img">${moduleData.image_url ? '' : '暂无图片'}</div>
+              </div>
+              <div style="display:flex;gap:12px;">
+                <input type="text" id="edit-image_url" value="${moduleData.image_url || ''}" placeholder="图片URL" style="flex:1;" />
+                <button class="btn btn-secondary" onclick="triggerUpload('about_img')">上传图片</button>
+                <input type="file" id="upload-about_img" style="display:none;" accept="image/*" onchange="handleUpload(this, 'about_img')" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>企业优势（每行一个）</label>
+              <textarea id="edit-advantages" rows="4">${(moduleData.advantages || []).join('\n')}</textarea>
+            </div>
+          `;
+          break;
+        case 'technology':
+          formHtml = `
+            <div class="form-group">
+              <label>标题</label>
+              <input type="text" id="edit-title" value="${moduleData.title || ''}" />
+            </div>
+            <div class="form-group">
+              <label>副标题</label>
+              <input type="text" id="edit-subtitle" value="${moduleData.subtitle || ''}" />
+            </div>
+            <div class="form-group">
+              <label>图片</label>
+              <div style="margin-bottom:12px;">
+                <img id="preview-tech_img" src="${moduleData.image_url || ''}" class="preview-img" />
+                <div id="no-tech_img" class="no-img">${moduleData.image_url ? '' : '暂无图片'}</div>
+              </div>
+              <div style="display:flex;gap:12px;">
+                <input type="text" id="edit-image_url" value="${moduleData.image_url || ''}" placeholder="图片URL" style="flex:1;" />
+                <button class="btn btn-secondary" onclick="triggerUpload('tech_img')">上传图片</button>
+                <input type="file" id="upload-tech_img" style="display:none;" accept="image/*" onchange="handleUpload(this, 'tech_img')" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>员工数</label><input type="text" id="edit-staff" value="${moduleData.staff || ''}" /></div>
+              <div class="form-group"><label>专利数</label><input type="text" id="edit-patents" value="${moduleData.patents || ''}" /></div>
+              <div class="form-group"><label>资质率</label><input type="text" id="edit-qualified" value="${moduleData.qualified || ''}" /></div>
+              <div class="form-group"><label>支持数</label><input type="text" id="edit-support" value="${moduleData.support || ''}" /></div>
+            </div>
+            <div class="form-group"><label>智能制造描述</label><input type="text" id="edit-intelligent_desc" value="${moduleData.intelligent_desc || ''}" /></div>
+            <div class="form-group"><label>材料研发描述</label><input type="text" id="edit-research_desc" value="${moduleData.research_desc || ''}" /></div>
+            <div class="form-group"><label>精密加工描述</label><input type="text" id="edit-precision_desc" value="${moduleData.precision_desc || ''}" /></div>
+            <div class="form-group"><label>质量检测描述</label><input type="text" id="edit-testing_desc" value="${moduleData.testing_desc || ''}" /></div>
+          `;
+          break;
+        case 'contact':
+          formHtml = `
+            <div class="form-group"><label>公司名称</label><input type="text" id="edit-name" value="${moduleData.name || ''}" /></div>
+            <div class="form-group"><label>公司标语</label><input type="text" id="edit-slogan" value="${moduleData.slogan || ''}" /></div>
+            <div class="form-group">
+              <label>Logo</label>
+              <div style="margin-bottom:12px;">
+                <img id="preview-logo" src="${moduleData.logo_url || ''}" class="preview-img" />
+                <div id="no-logo" class="no-img">${moduleData.logo_url ? '' : '暂无Logo'}</div>
+              </div>
+              <div style="display:flex;gap:12px;">
+                <input type="text" id="edit-logo_url" value="${moduleData.logo_url || ''}" placeholder="Logo URL" style="flex:1;" />
+                <button class="btn btn-secondary" onclick="triggerUpload('logo')">上传Logo</button>
+                <input type="file" id="upload-logo" style="display:none;" accept="image/*" onchange="handleUpload(this, 'logo')" />
+              </div>
+            </div>
+            <div class="form-group"><label>地址</label><input type="text" id="edit-address" value="${moduleData.address || ''}" /></div>
+            <div class="form-group"><label>电话</label><input type="text" id="edit-phone" value="${moduleData.phone || ''}" /></div>
+            <div class="form-group"><label>邮箱</label><input type="text" id="edit-email" value="${moduleData.email || ''}" /></div>
+            <div class="form-group"><label>营业时间</label><input type="text" id="edit-hours" value="${moduleData.hours || ''}" /></div>
+          `;
+          break;
+      }
+      
+      document.getElementById('page-content').innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <button onclick="renderContentManagement()" style="background:none;border:none;color:#0071e3;cursor:pointer;">← 返回</button>
+            <button class="btn btn-primary" onclick="saveModuleContent('${moduleId}')">保存</button>
+          </div>
+          ${formHtml}
+        </div>
+      `;
+    }
+
+    function triggerUpload(fieldName) {
+      document.getElementById('upload-' + fieldName).click();
+    }
+
+    async function handleUpload(input, fieldName) {
+      const file = input.files[0];
+      if (!file) return;
+      
+      try {
+        const result = await uploadImage(file);
+        if (result.fileUrl) {
+          document.getElementById('edit-' + fieldName.replace('_img', '')).value = result.fileUrl;
+          const preview = document.getElementById('preview-' + fieldName);
+          const noImg = document.getElementById('no-' + fieldName);
+          preview.src = result.fileUrl;
+          preview.style.display = 'block';
+          noImg.style.display = 'none';
+        } else {
+          alert('上传失败: ' + (result.message || result.error || '未知错误'));
+        }
+      } catch (error) {
+        alert('上传失败: ' + error.message);
+        console.error('上传错误:', error);
+      }
+      input.value = '';
+    }
+
+    async function saveModuleContent(moduleId) {
+      let data = {};
+      switch(moduleId) {
+        case 'homepage':
+          data = {
+            featured_products_count: parseInt(document.getElementById('edit-featured_products_count').value) || 3,
+            features_count: parseInt(document.getElementById('edit-features_count').value) || 6,
+            news_count: parseInt(document.getElementById('edit-news_count').value) || 3,
+            products_bg: document.getElementById('edit-products_bg').value,
+            about_image: document.getElementById('edit-about_image').value
+          };
+          break;
+        case 'about':
+          data = {
+            title: document.getElementById('edit-title').value,
+            description: document.getElementById('edit-description').value,
+            image_url: document.getElementById('edit-image_url').value,
+            advantages: document.getElementById('edit-advantages').value.split('\n').filter(a => a.trim())
+          };
+          break;
+        case 'technology':
+          data = {
+            title: document.getElementById('edit-title').value,
+            subtitle: document.getElementById('edit-subtitle').value,
+            image_url: document.getElementById('edit-image_url').value,
+            staff: document.getElementById('edit-staff').value,
+            patents: document.getElementById('edit-patents').value,
+            qualified: document.getElementById('edit-qualified').value,
+            support: document.getElementById('edit-support').value,
+            intelligent_desc: document.getElementById('edit-intelligent_desc').value,
+            research_desc: document.getElementById('edit-research_desc').value,
+            precision_desc: document.getElementById('edit-precision_desc').value,
+            testing_desc: document.getElementById('edit-testing_desc').value
+          };
+          break;
+        case 'contact':
+          data = {
+            name: document.getElementById('edit-name').value,
+            slogan: document.getElementById('edit-slogan').value,
+            logo_url: document.getElementById('edit-logo_url').value,
+            address: document.getElementById('edit-address').value,
+            phone: document.getElementById('edit-phone').value,
+            email: document.getElementById('edit-email').value,
+            hours: document.getElementById('edit-hours').value
+          };
+          moduleId = 'company';
+          break;
+      }
+      
+      const saveModule = moduleId === 'contact' ? 'company' : moduleId;
+      const result = await fetchApi('/api/admin/' + saveModule, { method: 'PUT', body: JSON.stringify(data) });
+      if (result.success) {
+        alert('保存成功！');
+        renderContentManagement();
+      } else {
+        alert('保存失败');
+      }
+    }
+
+    async function renderProducts() {
+      updateActiveMenu(4);
+      document.getElementById('page-title').textContent = '产品管理';
+      document.getElementById('page-content').innerHTML = '<div style="text-align:center;padding:40px;">加载中...</div>';
+      
+      try {
+        const products = await fetchApi('/api/admin/products');
+        const productList = Array.isArray(products) ? products : [];
+        
+        function getProductCover(p) {
+          if (p.image_url) return p.image_url;
+          if (p.images && p.images.length > 0) {
+            if (typeof p.images[0] === 'string') return p.images[0];
+            if (p.images[0].url) return p.images[0].url;
+          }
+          return null;
+        }
+        
+        document.getElementById('page-content').innerHTML = `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+              <h3>产品列表</h3>
+              <button class="btn btn-primary" onclick="showAddProductModal()">+ 添加产品</button>
+            </div>
+            ${productList.length === 0 ? '<p style="text-align:center;color:#86868b;padding:40px;">暂无产品</p>' : `
+              <table class="table">
+                <thead><tr><th>封面</th><th>名称</th><th>分类</th><th>价格</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody>${productList.map(p => `
+                  <tr>
+                    <td>${getProductCover(p) ? '<img src="' + getProductCover(p) + '" style="width:60px;height:60px;object-fit:cover;border-radius:4px;" />' : '-'}</td>
+                    <td>${p.name}</td>
+                    <td>${p.category === 'rubber' ? '橡胶制品' : p.category === 'plastic' ? '塑料制品' : '定制产品'}</td>
+                    <td>${p.price || '-'}</td>
+                    <td><span class="badge ${p.status === 'published' ? 'badge-published' : 'badge-pending'}">${p.status === 'published' ? '已上架' : '待审核'}</span></td>
+                    <td>
+                      <button class="btn-action btn-edit" onclick="editProduct(${p.id})">编辑</button>
+                      <button class="btn-action btn-delete" onclick="deleteProduct(${p.id})">删除</button>
+                    </td>
+                  </tr>
+                `).join('')}</tbody>
+              </table>
+            `}
+          </div>
+        <div id="product-modal" class="modal-overlay">
+          <div class="modal">
+            <div class="modal-header">
+              <h3 id="product-modal-title">添加产品</h3>
+              <button onclick="closeProductModal()">×</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-row">
+                <div class="form-group"><label>分类</label><select id="product-category"><option value="rubber">橡胶制品</option><option value="plastic">塑料制品</option><option value="custom">定制产品</option></select></div>
+                <div class="form-group"><label>排序</label><input type="number" id="product-sort_order" value="0" /></div>
+              </div>
+              <div class="form-group"><label>产品名称</label><input type="text" id="product-name" /></div>
+              <div class="form-group"><label>价格</label><input type="text" id="product-price" /></div>
+              <div class="form-group">
+                <label>封面图片</label>
+                <div style="margin-bottom:12px;">
+                  <img id="product-preview-img" src="" class="preview-img" />
+                  <div id="product-no-img" class="no-img">暂无图片</div>
+                </div>
+                <div style="display:flex;gap:12px;">
+                  <input type="text" id="product-image_url" placeholder="图片URL" style="flex:1;" />
+                  <button class="btn btn-secondary" onclick="triggerProductImageUpload()">上传图片</button>
+                  <input type="file" id="product-file-upload" style="display:none;" accept="image/*" onchange="handleProductImageUpload(this)" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>产品图片集</label>
+                <input type="file" id="product-images-upload" multiple accept="image/*" onchange="handleProductImagesUpload(event)" style="display:none;" />
+                <div class="upload-area" onclick="document.getElementById('product-images-upload').click()">
+                  <p style="color:#86868b;font-size:13px;">点击上传产品图片</p>
+                </div>
+                <div class="product-images-preview" id="product-images-preview"></div>
+              </div>
+              <div class="form-group"><label>产品特性（每行一个）</label><textarea id="product-features" rows="3"></textarea></div>
+              <div class="form-group"><label>产品描述</label><textarea id="product-description" rows="4"></textarea></div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-secondary" onclick="closeProductModal()">取消</button>
+              <button class="btn btn-primary" onclick="saveProduct()">保存</button>
+            </div>
+          </div>
+        </div>
+      `;
+      } catch (error) {
+        console.error('加载产品失败:', error);
+        document.getElementById('page-content').innerHTML = '<div style="text-align:center;padding:40px;color:#ff3b30;">加载失败，请刷新重试</div>';
+      }
+    }
+
+    let editingProductId = null;
+    let productImages = [];
+
+    function showAddProductModal() {
+      editingProductId = null;
+      productImages = [];
+      document.getElementById('product-modal-title').textContent = '添加产品';
+      document.getElementById('product-name').value = '';
+      document.getElementById('product-category').value = 'rubber';
+      document.getElementById('product-price').value = '';
+      document.getElementById('product-description').value = '';
+      document.getElementById('product-features').value = '';
+      document.getElementById('product-image_url').value = '';
+      document.getElementById('product-preview-img').src = '';
+      document.getElementById('product-preview-img').style.display = 'none';
+      document.getElementById('product-no-img').style.display = 'flex';
+      document.getElementById('product-images-preview').innerHTML = '';
+      document.getElementById('product-modal').classList.add('show');
+    }
+
+    function closeProductModal() {
+      document.getElementById('product-modal').classList.remove('show');
+    }
+
+    function triggerProductImageUpload() {
+      document.getElementById('product-file-upload').click();
+    }
+
+    async function handleProductImageUpload(input) {
+      const file = input.files[0];
+      if (!file) return;
+      try {
+        const result = await uploadImage(file);
+        if (result.fileUrl) {
+          document.getElementById('product-image_url').value = result.fileUrl;
+          const preview = document.getElementById('product-preview-img');
+          const noImg = document.getElementById('product-no-img');
+          preview.src = result.fileUrl;
+          preview.style.display = 'block';
+          noImg.style.display = 'none';
+        } else {
+          alert('上传失败: ' + (result.message || result.error || '未知错误'));
+        }
+      } catch (error) {
+        alert('上传失败: ' + error.message);
+        console.error('上传错误:', error);
+      }
+      input.value = '';
+    }
+
+    async function handleProductImagesUpload(event) {
+      const files = Array.from(event.target.files);
+      for (const file of files) {
+        try {
+          const result = await uploadImage(file);
+          if (result.fileUrl) {
+            productImages.push(result.fileUrl);
+          } else {
+            console.error('上传失败:', result.message || result.error);
+          }
+        } catch (error) {
+          console.error('上传错误:', error);
+        }
+      }
+      renderProductImagesPreview();
+      event.target.value = '';
+    }
+
+    function renderProductImagesPreview() {
+      const preview = document.getElementById('product-images-preview');
+      preview.innerHTML = productImages.map((url, index) => `
+        <div class="image-item">
+          <img src="${url}" />
+          <button class="remove-btn" onclick="removeProductImage(${index})">×</button>
+        </div>
+      `).join('');
+    }
+
+    function removeProductImage(index) {
+      productImages.splice(index, 1);
+      renderProductImagesPreview();
+    }
+
+    async function editProduct(id) {
+      const product = await fetchApi('/api/admin/products/' + id);
+      editingProductId = id;
+      if (product.images && Array.isArray(product.images)) {
+        productImages = product.images.map(img => typeof img === 'string' ? img : img.url).filter(Boolean);
+      } else {
+        productImages = [];
+      }
+      document.getElementById('product-modal-title').textContent = '编辑产品';
+      document.getElementById('product-name').value = product.name || '';
+      document.getElementById('product-category').value = product.category || 'rubber';
+      document.getElementById('product-price').value = product.price || '';
+      document.getElementById('product-description').value = product.description || '';
+      document.getElementById('product-features').value = (product.features || []).join('\n');
+      document.getElementById('product-sort_order').value = product.sort_order || 0;
+      
+      let coverImage = product.image_url || '';
+      if (!coverImage && productImages.length > 0) {
+        coverImage = productImages[0];
+      }
+      document.getElementById('product-image_url').value = coverImage;
+      
+      const preview = document.getElementById('product-preview-img');
+      const noImg = document.getElementById('product-no-img');
+      if (coverImage) {
+        preview.src = coverImage;
+        preview.style.display = 'block';
+        noImg.style.display = 'none';
+      } else {
+        preview.style.display = 'none';
+        noImg.style.display = 'flex';
+      }
+      
+      renderProductImagesPreview();
+      document.getElementById('product-modal').classList.add('show');
+    }
+
+    async function saveProduct() {
+      const data = {
+        name: document.getElementById('product-name').value,
+        category: document.getElementById('product-category').value,
+        price: document.getElementById('product-price').value,
+        description: document.getElementById('product-description').value,
+        features: document.getElementById('product-features').value.split('\n').filter(f => f.trim()),
+        sort_order: parseInt(document.getElementById('product-sort_order').value) || 0,
+        image_url: document.getElementById('product-image_url').value,
+        images: productImages
+      };
+      
+      if (!data.name) { alert('请输入产品名称'); return; }
+      
+      const result = editingProductId 
+        ? await fetchApi('/api/admin/products/' + editingProductId, { method: 'PUT', body: JSON.stringify(data) })
+        : await fetchApi('/api/admin/products', { method: 'POST', body: JSON.stringify(data) });
+      
+      if (result.success) {
+        alert(editingProductId ? '修改成功' : '添加成功');
+        closeProductModal();
+        renderProducts();
+      } else {
+        alert('操作失败');
+      }
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm('确定删除?')) return;
+      const result = await fetchApi('/api/admin/products/' + id, { method: 'DELETE' });
+      if (result.success) {
+        alert('删除成功');
+        renderProducts();
+      }
+    }
+
+    async function renderNewsManagement() {
+      updateActiveMenu(5);
+      document.getElementById('page-title').textContent = '新闻管理';
+      document.getElementById('page-content').innerHTML = '<div style="text-align:center;padding:40px;">加载中...</div>';
+      
+      try {
+        const news = await fetchApi('/api/admin/news');
+        const newsList = Array.isArray(news) ? news : [];
+        
+        document.getElementById('page-content').innerHTML = `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+              <h3>新闻列表</h3>
+              <button class="btn btn-primary" onclick="showAddNewsModal()">+ 添加新闻</button>
+            </div>
+            ${newsList.length === 0 ? '<p style="text-align:center;color:#86868b;padding:40px;">暂无新闻</p>' : `
+              <table class="table">
+                <thead><tr><th>封面</th><th>标题</th><th>分类</th><th>日期</th><th>操作</th></tr></thead>
+                <tbody>${newsList.map(n => `
+                  <tr>
+                    <td>${n.image_url ? '<img src="' + n.image_url + '" style="width:60px;height:60px;object-fit:cover;border-radius:4px;" />' : '-'}</td>
+                    <td>${n.title}</td>
+                    <td>${{ company:'公司新闻', industry:'行业动态', product:'产品资讯', event:'活动公告' }[n.category] || n.category}</td>
+                    <td>${n.date}</td>
+                    <td>
+                      <button class="btn-action btn-edit" onclick="editNews(${n.id})">编辑</button>
+                      <button class="btn-action btn-delete" onclick="deleteNews(${n.id})">删除</button>
+                    </td>
+                  </tr>
+                `).join('')}</tbody>
+              </table>
+            `}
+          </div>
+        <div id="news-modal" class="modal-overlay">
+          <div class="modal">
+            <div class="modal-header">
+              <h3 id="news-modal-title">添加新闻</h3>
+              <button onclick="closeNewsModal()">×</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-row">
+                <div class="form-group"><label>分类</label><select id="news-category"><option value="company">公司新闻</option><option value="industry">行业动态</option><option value="product">产品资讯</option><option value="event">活动公告</option></select></div>
+                <div class="form-group"><label>日期</label><input type="date" id="news-date" value="${new Date().toISOString().split('T')[0]}" /></div>
+              </div>
+              <div class="form-group"><label>标题</label><input type="text" id="news-title" /></div>
+              <div class="form-group"><label>摘要</label><textarea id="news-excerpt" rows="2"></textarea></div>
+              <div class="form-group">
+                <label>封面图片</label>
+                <div style="margin-bottom:12px;">
+                  <img id="news-preview-img" src="" class="preview-img" />
+                  <div id="news-no-img" class="no-img">暂无图片</div>
+                </div>
+                <div style="display:flex;gap:12px;">
+                  <input type="text" id="news-image_url" placeholder="图片URL" style="flex:1;" />
+                  <button class="btn btn-secondary" onclick="triggerNewsImageUpload()">上传图片</button>
+                  <input type="file" id="news-file-upload" style="display:none;" accept="image/*" onchange="handleNewsImageUpload(this)" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>新闻图片集</label>
+                <input type="file" id="news-images-upload" multiple accept="image/*" onchange="handleNewsImagesUpload(event)" style="display:none;" />
+                <div class="upload-area" onclick="document.getElementById('news-images-upload').click()">
+                  <p style="color:#86868b;font-size:13px;">点击上传新闻图片</p>
+                </div>
+                <div class="news-images-preview" id="news-images-preview"></div>
+              </div>
+              <div class="form-group">
+                <label>详细内容（支持HTML格式）</label>
+                <div class="editor-toolbar">
+                  <button class="editor-btn" onclick="insertTag('bold')"><b>B</b></button>
+                  <button class="editor-btn" onclick="insertTag('italic')"><i>I</i></button>
+                  <button class="editor-btn" onclick="insertTag('link')">🔗</button>
+                  <button class="editor-btn" onclick="insertTag('img')">🖼️</button>
+                </div>
+                <textarea id="news-content" rows="6" placeholder="支持HTML格式：&lt;img src=\"...\"&gt; 插入图片，&lt;a href=\"...\"&gt;链接&lt;/a&gt;，&lt;video src=\"...\"&gt;&lt;/video&gt; 插入视频"></textarea>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-secondary" onclick="closeNewsModal()">取消</button>
+              <button class="btn btn-primary" onclick="saveNews()">保存</button>
+            </div>
+          </div>
+        </div>
+      `;
+      } catch (error) {
+        console.error('加载新闻失败:', error);
+        document.getElementById('page-content').innerHTML = '<div style="text-align:center;padding:40px;color:#ff3b30;">加载失败，请刷新重试</div>';
+      }
+    }
+
+    let editingNewsId = null;
+    let newsImages = [];
+
+    function showAddNewsModal() {
+      editingNewsId = null;
+      newsImages = [];
+      document.getElementById('news-modal-title').textContent = '添加新闻';
+      document.getElementById('news-category').value = 'company';
+      document.getElementById('news-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('news-title').value = '';
+      document.getElementById('news-excerpt').value = '';
+      document.getElementById('news-content').value = '';
+      document.getElementById('news-image_url').value = '';
+      document.getElementById('news-preview-img').src = '';
+      document.getElementById('news-preview-img').style.display = 'none';
+      document.getElementById('news-no-img').style.display = 'flex';
+      document.getElementById('news-images-preview').innerHTML = '';
+      document.getElementById('news-modal').classList.add('show');
+    }
+
+    function closeNewsModal() {
+      document.getElementById('news-modal').classList.remove('show');
+    }
+
+    function triggerNewsImageUpload() {
+      document.getElementById('news-file-upload').click();
+    }
+
+    async function handleNewsImageUpload(input) {
+      const file = input.files[0];
+      if (!file) return;
+      try {
+        const result = await uploadImage(file);
+        if (result.fileUrl) {
+          document.getElementById('news-image_url').value = result.fileUrl;
+          const preview = document.getElementById('news-preview-img');
+          const noImg = document.getElementById('news-no-img');
+          preview.src = result.fileUrl;
+          preview.style.display = 'block';
+          noImg.style.display = 'none';
+        } else {
+          alert('上传失败: ' + (result.message || result.error || '未知错误'));
+        }
+      } catch (error) {
+        alert('上传失败: ' + error.message);
+        console.error('上传错误:', error);
+      }
+      input.value = '';
+    }
+
+    async function handleNewsImagesUpload(event) {
+      const files = Array.from(event.target.files);
+      for (const file of files) {
+        try {
+          const result = await uploadImage(file);
+          if (result.fileUrl) {
+            newsImages.push(result.fileUrl);
+          } else {
+            console.error('上传失败:', result.message || result.error);
+          }
+        } catch (error) {
+          console.error('上传错误:', error);
+        }
+      }
+      renderNewsImagesPreview();
+      event.target.value = '';
+    }
+
+    function renderNewsImagesPreview() {
+      const preview = document.getElementById('news-images-preview');
+      preview.innerHTML = newsImages.map((url, index) => `
+        <div class="image-item">
+          <img src="${url}" />
+          <button class="remove-btn" onclick="removeNewsImage(${index})">×</button>
+        </div>
+      `).join('');
+    }
+
+    function removeNewsImage(index) {
+      newsImages.splice(index, 1);
+      renderNewsImagesPreview();
+    }
+
+    function insertTag(tag) {
+      const textarea = document.getElementById('news-content');
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const selectedText = textarea.value.substring(start, end);
+      
+      let insertText = '';
+      switch(tag) {
+        case 'bold':
+          insertText = `<strong>${selectedText || '加粗文字'}</strong>`;
+          break;
+        case 'italic':
+          insertText = `<em>${selectedText || '斜体文字'}</em>`;
+          break;
+        case 'link':
+          insertText = `<a href="https://">${selectedText || '链接文字'}</a>`;
+          break;
+        case 'img':
+          insertText = `<img src="/uploads/图片地址" alt="图片描述" style="max-width:100%;" />`;
+          break;
+      }
+      
+      textarea.value = textarea.value.substring(0, start) + insertText + textarea.value.substring(end);
+      textarea.focus();
+    }
+
+    async function editNews(id) {
+      const news = await fetchApi('/api/admin/news/' + id);
+      editingNewsId = id;
+      newsImages = news.images || [];
+      document.getElementById('news-modal-title').textContent = '编辑新闻';
+      document.getElementById('news-category').value = news.category || 'company';
+      document.getElementById('news-date').value = news.date || new Date().toISOString().split('T')[0];
+      document.getElementById('news-title').value = news.title || '';
+      document.getElementById('news-excerpt').value = news.excerpt || '';
+      document.getElementById('news-content').value = news.content || '';
+      document.getElementById('news-image_url').value = news.image_url || '';
+      
+      const preview = document.getElementById('news-preview-img');
+      const noImg = document.getElementById('news-no-img');
+      if (news.image_url) {
+        preview.src = news.image_url;
+        preview.style.display = 'block';
+        noImg.style.display = 'none';
+      } else {
+        preview.style.display = 'none';
+        noImg.style.display = 'flex';
+      }
+      
+      renderNewsImagesPreview();
+      document.getElementById('news-modal').classList.add('show');
+    }
+
+    async function saveNews() {
+      const data = {
+        category: document.getElementById('news-category').value,
+        date: document.getElementById('news-date').value,
+        title: document.getElementById('news-title').value,
+        excerpt: document.getElementById('news-excerpt').value,
+        content: document.getElementById('news-content').value,
+        image_url: document.getElementById('news-image_url').value,
+        images: newsImages
+      };
+      
+      if (!data.title || !data.date) { alert('请填写标题和日期'); return; }
+      
+      const result = editingNewsId 
+        ? await fetchApi('/api/admin/news/' + editingNewsId, { method: 'PUT', body: JSON.stringify(data) })
+        : await fetchApi('/api/admin/news', { method: 'POST', body: JSON.stringify(data) });
+      
+      if (result.success) {
+        alert(editingNewsId ? '修改成功' : '添加成功');
+        closeNewsModal();
+        renderNewsManagement();
+      } else {
+        alert('操作失败');
+      }
+    }
+
+    async function deleteNews(id) {
+      if (!confirm('确定删除?')) return;
+      const result = await fetchApi('/api/admin/news/' + id, { method: 'DELETE' });
+      if (result.success) {
+        alert('删除成功');
+        renderNewsManagement();
+      }
+    }
+
+    async function renderLogs() {
+      updateActiveMenu(6);
+      document.getElementById('page-title').textContent = '操作日志';
+      const result = await fetchApi('/api/admin/history?limit=50');
+      const records = result.records || [];
+      
+      document.getElementById('page-content').innerHTML = `
+        <div class="card">
+          <h3 style="margin-bottom:20px;">操作记录</h3>
+          ${records.length === 0 ? '<p style="text-align:center;color:#86868b;padding:40px;">暂无记录</p>' : `
+            <div style="max-height:400px;overflow-y:auto;">
+              ${records.map(r => `
+                <div style="padding:12px;border-bottom:1px solid #f0f0f0;">
+                  <span style="color:#0071e3;font-weight:600;">${{ create:'创建', update:'更新', delete:'删除' }[r.action] || r.action}</span>
+                  <span style="margin-left:12px;color:#86868b;font-size:12px;">${new Date(r.createdAt).toLocaleString()}</span>
+                  <div style="margin-top:4px;color:#1d1d1f;">${r.detail}</div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function updateActiveMenu(index) {
+      const links = document.querySelectorAll('.sidebar-menu a');
+      links.forEach(l => l.classList.remove('active'));
+      if (links[index]) links[index].classList.add('active');
+    }
+
+    async function init() {
+      const token = localStorage.getItem('admin_token');
+      if (token) {
+        renderDashboard();
+      } else {
+        renderLogin();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

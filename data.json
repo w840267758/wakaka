@@ -1,0 +1,297 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "admin",
+      "password": "$2a$10$d82lqwVQhMnMfxxonUjpKOklV9kd/kc/PAr0l4hVYnhbHUMVtT7g.",
+      "role": "admin"
+    }
+  ],
+  "hero": {
+    "title": "河北隆头旺橡塑制品有限公司",
+    "subtitle": "专业橡塑制品制造商",
+    "description": "河北隆头旺橡塑制品有限公司专注于高品质橡胶塑料制品的研发、生产与销售，为工业领域提供全方位的解决方案。",
+    "image_url": "/uploads/1782365173686-222916129.jpg"
+  },
+  "about": {
+    "title": "关于隆头旺橡塑",
+    "description": "河北隆头旺橡塑制品有限公司成立于2003年，是一家专业从事橡胶塑料制品研发、生产和销售的高新技术企业。公司位于河北省，地理位置优越，交通便利。公司拥有先进的生产设备和专业的研发团队，产品广泛应用于机械制造、汽车、化工、建筑等多个领域。我们始终坚持\"品质第一、客户至上\"的经营理念，致力于为客户提供高品质的产品和优质的服务。",
+    "advantages": [
+      "专业研发团队，持续技术创新",
+      "先进生产设备，保证产品质量",
+      "完善售后服务体系",
+      "ISO9001质量认证企业",
+      "产品远销国内外市场"
+    ],
+    "stats": [
+      {
+        "icon": "Briefcase",
+        "value": "20+",
+        "label": "年经验"
+      },
+      {
+        "icon": "Users",
+        "value": "200+",
+        "label": "员工"
+      },
+      {
+        "icon": "Globe",
+        "value": "30+",
+        "label": "国家"
+      },
+      {
+        "icon": "TrendingUp",
+        "value": "5亿",
+        "label": "年产值"
+      }
+    ],
+    "milestones": [
+      {
+        "year": "2003",
+        "title": "公司成立",
+        "desc": "河北隆头旺橡塑制品有限公司正式成立"
+      },
+      {
+        "year": "2008",
+        "title": "技术突破",
+        "desc": "获得第一项专利技术，产品质量大幅提升"
+      },
+      {
+        "year": "2013",
+        "title": "规模扩大",
+        "desc": "新工厂建成投产，产能提升300%"
+      },
+      {
+        "year": "2018",
+        "title": "国际认证",
+        "desc": "通过ISO9001质量体系认证"
+      },
+      {
+        "year": "2023",
+        "title": "创新发展",
+        "desc": "引进自动化生产线，迈向智能制造"
+      }
+    ]
+  },
+  "products": [
+    {
+      "id": 1,
+      "name": "工业橡胶密封件",
+      "category": "rubber",
+      "description": "适用于各种工业设备的高性能密封解决方案",
+      "price": "¥50-500",
+      "features": [
+        "耐磨损",
+        "耐高温",
+        "耐腐蚀"
+      ],
+      "icon": "Package",
+      "sort_order": 0,
+      "status": "published",
+      "image_verified": true,
+      "images": [
+        "/uploads/1782355911393-333315996.jpg"
+      ],
+      "image_url": "/uploads/1782355911393-333315996.jpg"
+    },
+    {
+      "id": 2,
+      "name": "PVC管材",
+      "category": "plastic",
+      "description": "高强度聚氯乙烯管材，广泛应用于给排水工程",
+      "price": "¥30-300",
+      "features": [
+        "耐压",
+        "环保",
+        "易安装"
+      ],
+      "icon": "Package",
+      "sort_order": 1,
+      "status": "published",
+      "image_verified": true,
+      "image_url": "/uploads/1782371599805-933674129.png",
+      "images": [
+        "/uploads/1782371599805-933674129.png"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "硅胶密封圈",
+      "category": "rubber",
+      "description": "食品级硅胶材料，安全无毒，适用于食品加工设备",
+      "price": "¥20-200",
+      "features": [
+        "食品级",
+        "弹性好",
+        "耐老化"
+      ],
+      "icon": "Container",
+      "sort_order": 2,
+      "status": "published",
+      "image_verified": true
+    },
+    {
+      "id": 4,
+      "name": "ABS塑料件",
+      "category": "plastic",
+      "description": "工程级ABS塑料配件，高强度耐冲击",
+      "price": "¥80-800",
+      "features": [
+        "高强度",
+        "耐冲击",
+        "易加工"
+      ],
+      "icon": "Package",
+      "sort_order": 3,
+      "status": "published",
+      "image_verified": true
+    },
+    {
+      "id": 5,
+      "name": "橡胶减震器",
+      "category": "rubber",
+      "description": "有效减少设备振动，延长设备使用寿命",
+      "price": "¥100-1000",
+      "features": [
+        "减震效果好",
+        "寿命长",
+        "安装方便"
+      ],
+      "icon": "Box",
+      "sort_order": 4,
+      "status": "published",
+      "image_verified": true
+    },
+    {
+      "id": 6,
+      "name": "PE塑料板",
+      "category": "plastic",
+      "description": "聚乙烯塑料板，耐磨耐腐蚀，适用于化工领域",
+      "price": "¥50-500",
+      "features": [
+        "耐磨",
+        "耐腐蚀",
+        "绝缘"
+      ],
+      "icon": "Container",
+      "sort_order": 5,
+      "status": "published",
+      "image_verified": true
+    }
+  ],
+  "features": [
+    {
+      "id": 1,
+      "icon": "Factory",
+      "title": "先进生产设备",
+      "description": "引进国际先进的生产设备，确保产品质量稳定可靠，生产效率领先行业水平。",
+      "sort_order": 0
+    },
+    {
+      "id": 2,
+      "icon": "Users",
+      "title": "专业研发团队",
+      "description": "拥有一支高素质的研发团队，不断创新技术，开发满足市场需求的新产品。",
+      "sort_order": 1
+    },
+    {
+      "id": 3,
+      "icon": "Truck",
+      "title": "快速物流配送",
+      "description": "完善的物流体系，全国范围内快速配送，确保产品准时到达客户手中。",
+      "sort_order": 2
+    },
+    {
+      "id": 4,
+      "icon": "Award",
+      "title": "品质保障认证",
+      "description": "通过ISO9001质量体系认证，产品远销国内外，深受客户信赖。",
+      "sort_order": 3
+    },
+    {
+      "id": 5,
+      "icon": "Clock",
+      "title": "贴心售后服务",
+      "description": "24小时售后服务热线，专业团队为您解决各种技术问题和使用难题。",
+      "sort_order": 4
+    }
+  ],
+  "news": [
+    {
+      "id": 1,
+      "title": "隆头旺橡塑新产品发布会圆满成功",
+      "category": "company",
+      "date": "2024-01-15",
+      "excerpt": "公司于近日成功举办新产品发布会，推出了一系列高性能橡胶密封件产品，受到业界广泛关注。",
+      "icon": "Newspaper",
+      "content": "隆头旺橡塑新产品发布会圆满成功\n\n公司于近日成功举办新产品发布会，推出了一系列高性能橡胶密封件产品，受到业界广泛关注。\n",
+      "image_url": "/uploads/1782372191793-957250218.jpg",
+      "images": [
+        "/uploads/1782372954843-375827627.jpg"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "公司通过ISO 9001质量体系认证复审",
+      "category": "资质认证",
+      "date": "2024-01-10",
+      "excerpt": "经过严格审核，公司顺利通过ISO 9001质量管理体系认证复审，标志着公司质量管理水平再上新台阶。",
+      "icon": "FileText"
+    },
+    {
+      "id": 3,
+      "title": "橡胶制品行业发展趋势分析",
+      "category": "行业资讯",
+      "date": "2024-01-05",
+      "excerpt": "随着工业自动化的发展，橡胶制品行业正朝着智能化、绿色化方向快速发展。",
+      "icon": "AlertCircle"
+    },
+    {
+      "id": 4,
+      "title": "隆头旺橡塑与XX企业达成战略合作",
+      "category": "企业动态",
+      "date": "2023-12-28",
+      "excerpt": "公司与XX企业签署战略合作协议，共同推动橡塑行业技术创新与发展。",
+      "icon": "MessageSquare"
+    }
+  ],
+  "contact": {
+    "address": "河北省衡水市景县工业园区",
+    "phone": "400-888-8888",
+    "email": "contact@longtouwang.com",
+    "hours": "周一至周六 8:00-18:00"
+  },
+  "company": {
+    "name": "河北隆头旺橡塑制品有限公司",
+    "slogan": "HEBEI LONGTOUWANG RUBBER",
+    "logo_url": "/uploads/logo.png"
+  },
+  "technology": {
+    "title": "技术实力主标题",
+    "subtitle": "技术实力副标题",
+    "image_url": "/uploads/1782365314168-495629026.jpg",
+    "staff": "50",
+    "patents": "1",
+    "qualified": "100%",
+    "support": "哇咔咔",
+    "intelligent_desc": "智能制造",
+    "research_desc": "材料研发",
+    "precision_desc": "精密加工",
+    "testing_desc": "质量检测"
+  },
+  "footer": {
+    "description": "",
+    "phone": "15297665001",
+    "email": "w840267758@foxmail.com",
+    "address": "景县开发区",
+    "copyright": "版权所有",
+    "icp": "12138"
+  },
+  "homepage": {
+    "featured_products_count": 3,
+    "features_count": 6,
+    "news_count": 3,
+    "products_bg": "",
+    "about_image": ""
+  }
+}
