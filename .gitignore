@@ -2,3 +2,4 @@ node_modules/
 # uploads/ 已移除忽略，图片会随代码一起部署确保持久化
 temp/
 .git/
+
