@@ -1,3 +1,11 @@
+// 引入所需的库和模块
+// express: 用于创建Web服务器的框架
+// cors: 处理跨域请求的中间件
+// multer: 处理文件上传的中间件
+// jwt: 用于生成和验证身份令牌
+// bcryptjs: 用于密码加密
+// fs: 文件系统操作
+// sharp: 用于图片处理和优化
 import express from 'express';
 import cors from 'cors';
 import multer from 'multer';
@@ -8,15 +16,20 @@ import { dirname, join } from 'path';
 import fs from 'fs';
 import sharp from 'sharp';
 
+// 获取当前文件的路径，用于后续路径拼接
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+// 创建Express应用实例
 const app = express();
+// 设置服务器端口，优先使用环境变量中的端口，否则使用3001
 const PORT = process.env.PORT || 3001;
+// JWT令牌的密钥，用于签名和验证身份
 const JWT_SECRET = 'longtouwang-secret-key-2024';
+// 数据文件的存储路径
 const DATA_FILE = join(__dirname, 'data.json');
 
-// 确保上传目录存在
+// 确保上传目录存在，如果不存在则创建
 const uploadDir = join(__dirname, 'uploads');
 const tempDir = join(__dirname, 'temp');
 if (!fs.existsSync(uploadDir)) {
@@ -26,7 +39,18 @@ if (!fs.existsSync(tempDir)) {
   fs.mkdirSync(tempDir, { recursive: true });
 }
 
-// 数据存储
+// 数据存储对象，所有网站数据都保存在这里
+// users: 管理员用户列表
+// hero: 首页横幅数据
+// about: 关于我们页面数据
+// products: 产品列表
+// productDrafts: 产品草稿
+// features: 企业优势列表
+// news: 新闻资讯列表
+// contact: 联系方式
+// company: 公司信息
+// uploadLogs: 上传日志
+// contentHistory: 操作历史记录
 let data = {
   users: [],
   hero: {},
@@ -41,7 +65,7 @@ let data = {
   contentHistory: []
 };
 
-// 加载数据
+// 加载数据函数：从data.json文件中读取数据
 function loadData() {
   try {
     if (fs.existsSync(DATA_FILE)) {
@@ -51,16 +75,18 @@ function loadData() {
   } catch (error) {
     console.log('初始化数据文件...');
   }
+  // 加载数据后初始化默认数据
   initData();
 }
 
-// 保存数据
+// 保存数据函数：将数据写入data.json文件
 function saveData() {
   fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
 }
 
-// 初始化默认数据
+// 初始化默认数据函数：如果数据文件为空，创建默认的网站内容
 function initData() {
+  // 创建默认管理员用户（账号：admin，密码：admin123）
   if (!data.users.find(u => u.username === 'admin')) {
     const hashedPassword = bcrypt.hashSync('admin123', 10);
     data.users.push({
@@ -71,15 +97,38 @@ function initData() {
     });
   }
 
+  // 创建默认首页横幅数据
   if (!data.hero.title) {
     data.hero = {
-      title: '创新科技驱动未来',
-      subtitle: '专业橡塑制品制造商',
+      title: '创新科技',
+      subtitle: '驱动未来',
       description: '河北隆头旺橡塑制品有限公司专注于高品质橡胶塑料制品的研发、生产与销售，为工业领域提供全方位的解决方案。',
-      image_url: '/uploads/hero-default.jpg'
+      images: ['/uploads/hero-default.jpg'],
+      title_font: 'Microsoft YaHei',
+      title_font_size: '48',
+      title_font_color: '#ffffff',
+      title_font_weight: 'bold',
+      title_font_style: 'normal',
+      title_text_decoration: 'none',
+      title_text_align: 'center',
+      subtitle_font: 'Microsoft YaHei',
+      subtitle_font_size: '40',
+      subtitle_font_color: '#005bac',
+      subtitle_font_weight: 'bold',
+      subtitle_font_style: 'normal',
+      subtitle_text_decoration: 'none',
+      subtitle_text_align: 'center',
+      description_font: 'Microsoft YaHei',
+      description_font_size: '18',
+      description_font_color: '#b3b3b3',
+      description_font_weight: 'normal',
+      description_font_style: 'normal',
+      description_text_decoration: 'none',
+      description_text_align: 'center'
     };
   }
 
+  // 创建默认关于我们页面数据
   if (!data.about.title) {
     data.about = {
       title: '关于隆头旺橡塑',
@@ -90,6 +139,11 @@ function initData() {
         '完善售后服务体系',
         'ISO9001质量认证企业',
         '产品远销国内外市场'
+      ],
+      sections: [
+        { id: 1, type: 'text', content: '公司简介内容区域，可以在这里编辑文字内容，或者上传图片替换。', position: 0 },
+        { id: 2, type: 'image', content: '', position: 1 },
+        { id: 3, type: 'text', content: '更多关于公司的介绍内容...', position: 2 }
       ],
       stats: [
         { icon: 'Briefcase', value: '20+', label: '年经验' },
@@ -107,6 +161,7 @@ function initData() {
     };
   }
 
+  // 创建默认产品列表
   if (data.products.length === 0) {
     data.products = [
       { id: 1, name: '工业橡胶密封件', category: 'rubber', description: '适用于各种工业设备的高性能密封解决方案', price: '¥50-500', features: ['耐磨损', '耐高温', '耐腐蚀'], icon: 'Package', sort_order: 0, status: 'published', image_verified: true },
@@ -118,6 +173,7 @@ function initData() {
     ];
   }
 
+  // 创建默认企业优势列表
   if (data.features.length === 0) {
     data.features = [
       { id: 1, icon: 'Factory', title: '先进生产设备', description: '引进国际先进的生产设备，确保产品质量稳定可靠，生产效率领先行业水平。', sort_order: 0 },
@@ -129,15 +185,17 @@ function initData() {
     ];
   }
 
+  // 创建默认新闻资讯列表
   if (data.news.length === 0) {
     data.news = [
-      { id: 1, title: '隆头旺橡塑新产品发布会圆满成功', category: '企业动态', date: '2024-01-15', excerpt: '公司于近日成功举办新产品发布会，推出了一系列高性能橡胶密封件产品，受到业界广泛关注。', icon: 'Newspaper' },
-      { id: 2, title: '公司通过ISO 9001质量体系认证复审', category: '资质认证', date: '2024-01-10', excerpt: '经过严格审核，公司顺利通过ISO 9001质量管理体系认证复审，标志着公司质量管理水平再上新台阶。', icon: 'FileText' },
-      { id: 3, title: '橡胶制品行业发展趋势分析', category: '行业资讯', date: '2024-01-05', excerpt: '随着工业自动化的发展，橡胶制品行业正朝着智能化、绿色化方向快速发展。', icon: 'AlertCircle' },
-      { id: 4, title: '隆头旺橡塑与XX企业达成战略合作', category: '企业动态', date: '2023-12-28', excerpt: '公司与XX企业签署战略合作协议，共同推动橡塑行业技术创新与发展。', icon: 'MessageSquare' }
+      { id: 1, title: '隆头旺橡塑新产品发布会圆满成功', category: '企业动态', date: '2024-01-15', excerpt: '公司于近日成功举办新产品发布会，推出了一系列高性能橡胶密封件产品，受到业界广泛关注。', icon: 'Newspaper', views: 1234 },
+      { id: 2, title: '公司通过ISO 9001质量体系认证复审', category: '资质认证', date: '2024-01-10', excerpt: '经过严格审核，公司顺利通过ISO 9001质量管理体系认证复审，标志着公司质量管理水平再上新台阶。', icon: 'FileText', views: 856 },
+      { id: 3, title: '橡胶制品行业发展趋势分析', category: '行业资讯', date: '2024-01-05', excerpt: '随着工业自动化的发展，橡胶制品行业正朝着智能化、绿色化方向快速发展。', icon: 'AlertCircle', views: 2341 },
+      { id: 4, title: '隆头旺橡塑与XX企业达成战略合作', category: '企业动态', date: '2023-12-28', excerpt: '公司与XX企业签署战略合作协议，共同推动橡塑行业技术创新与发展。', icon: 'MessageSquare', views: 678 }
     ];
   }
 
+  // 创建默认联系方式数据
   if (!data.contact.phone) {
     data.contact = {
       address: '河北省衡水市景县工业园区',
@@ -147,6 +205,7 @@ function initData() {
     };
   }
 
+  // 创建默认公司信息数据（合并联系方式）
   if (!data.company.name) {
     data.company = {
       name: '隆头旺橡塑',
@@ -159,18 +218,26 @@ function initData() {
     };
   }
 
+  // 保存初始化的数据到文件
   saveData();
 }
 
+// 启动时加载数据
 loadData();
 
+// 配置中间件（中间件是处理HTTP请求的功能模块）
+// cors: 允许跨域请求，让前端可以从不同域名访问后端API
 app.use(cors());
+// express.json(): 解析JSON格式的请求体
 app.use(express.json());
 
+// 自定义中间件：处理上传文件的请求，支持中文文件名
 app.use('/uploads', (req, res, next) => {
+  // 解码URL中的中文，防止中文文件名导致的404错误
   const decodedPath = decodeURIComponent(req.path);
   const filePath = join(uploadDir, decodedPath.replace('/uploads/', ''));
   
+  // 如果文件存在，直接发送文件
   if (fs.existsSync(filePath)) {
     res.sendFile(filePath, (err) => {
       if (err) {
@@ -179,22 +246,27 @@ app.use('/uploads', (req, res, next) => {
       }
     });
   } else {
+    // 文件不存在，继续执行下一个中间件
     next();
   }
 });
+
+// 静态文件服务：将uploads目录作为静态资源目录
 app.use('/uploads', express.static(uploadDir));
+// 静态文件服务：将temp目录作为静态资源目录
 app.use('/temp', express.static(tempDir));
+// 静态文件服务：将public目录作为静态资源目录（包含admin.html）
 app.use(express.static(join(__dirname, 'public')));
 
-app.get('/admin', (req, res) => {
-  res.sendFile(join(__dirname, 'public', 'admin.html'));
-});
 
-// 文件上传配置
+
+// 文件上传配置（使用multer中间件）
 const storage = multer.diskStorage({
+  // 文件存储位置：临时目录
   destination: (req, file, cb) => {
     cb(null, tempDir);
   },
+  // 文件命名规则：时间戳+随机数，避免中文文件名问题
   filename: (req, file, cb) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
     const ext = file.originalname.split('.').pop();
@@ -202,9 +274,11 @@ const storage = multer.diskStorage({
   }
 });
 
+// 创建上传中间件实例
 const upload = multer({ 
-  storage,
-  limits: { fileSize: 50 * 1024 * 1024 },
+  storage,  // 使用上面定义的存储配置
+  limits: { fileSize: 50 * 1024 * 1024 },  // 文件大小限制：50MB
+  // 文件类型过滤：只允许上传图片
   fileFilter: (req, file, cb) => {
     const allowedTypes = /jpeg|jpg|png|gif|webp|avif/;
     const extname = allowedTypes.test(file.originalname.toLowerCase());
@@ -216,27 +290,35 @@ const upload = multer({
   }
 });
 
-// 认证中间件
+// 认证中间件：验证用户是否已登录
+// 用于保护需要登录才能访问的API接口
 const authenticateToken = (req, res, next) => {
+  // 从请求头中获取Authorization字段，格式为"Bearer token"
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
 
+  // 如果没有token，返回401未授权
   if (!token) {
     return res.status(401).json({ error: '需要登录' });
   }
 
+  // 验证token的有效性
   jwt.verify(token, JWT_SECRET, (err, user) => {
+    // 如果token无效或过期，返回403禁止访问
     if (err) {
       return res.status(403).json({ error: '无效的token' });
     }
+    // 如果token有效，将用户信息附加到请求对象中
     req.user = user;
+    // 继续执行下一个中间件或路由处理函数
     next();
   });
 };
 
-// 水印检测关键词列表（主流电商平台常见水印）
+// 水印检测关键词列表（用于检测图片中是否包含电商平台水印）
+// 如果上传的图片包含这些关键词，可能是从其他平台盗用的图片
 const watermarkKeywords = [
-  // 阿里巴巴系
+  // 阿里巴巴系平台
   '1688', 'alibaba', '阿里', '批发', '货源', 
   '工厂直销', '厂家直销', '源头工厂', 'OEM', 
   'ODM', '定制', '加工', '生产厂家', '供应商',
@@ -244,29 +326,29 @@ const watermarkKeywords = [
   'gold supplier', 'verified supplier', '实力工厂',
   '诚信通', '诚信档案', '保障金', '极速退款',
   
-  // 淘宝天猫系
+  // 淘宝天猫系平台
   '淘宝', '天猫', 'tmall', 'taobao', '聚划算',
   '淘金币', '花呗', '阿里旺旺',
   
-  // 京东
+  // 京东平台
   '京东', 'jd.com', '京东秒杀', '京东自营',
   '正品保证', '货到付款', '211限时达',
   
-  // 拼多多
+  // 拼多多平台
   '拼多多', 'pinduoduo', '拼团', '百亿补贴',
   '品牌正品', '假一赔十', '万人团',
   
-  // 亚马逊
+  // 亚马逊平台
   'amazon', '亚马逊', 'prime', '海外购',
   'kindle', 'aws', 'fulfilled by',
   
-  // eBay
+  // eBay平台
   'ebay', '贝宝', 'paypal', 'global shipping',
   
-  // 速卖通
+  // 速卖通平台
   'aliexpress', '速卖通', '全球速卖', 'seller',
   
-  // 敦煌网
+  // 敦煌网平台
   'dhgate', '敦煌网', '敦煌', 'cgt',
   
   // 其他B2B平台
@@ -405,25 +487,32 @@ async function analyzeImageEdges(imagePath) {
   }
 }
 
-// 图片优化处理
+// 图片优化处理函数：压缩图片尺寸并优化质量
+// 参数：
+//   sourcePath: 原始图片路径
+//   targetPath: 优化后图片保存路径
 async function optimizeImage(sourcePath, targetPath) {
   try {
+    // 获取图片元数据（格式、尺寸等）
     const metadata = await sharp(sourcePath).metadata();
     const format = metadata.format || 'jpeg';
     const width = metadata.width || 0;
     const height = metadata.height || 0;
     
+    // 创建sharp处理实例
     let sharpInstance = sharp(sourcePath);
     
+    // 如果图片尺寸超过1200px，进行等比缩放
     if (width > 1200 || height > 1200) {
       sharpInstance = sharpInstance.resize({
         width: 1200,
         height: 1200,
-        fit: 'inside',
-        withoutEnlargement: true
+        fit: 'inside',  // 保持宽高比，不裁剪
+        withoutEnlargement: true  // 不放大图片
       });
     }
 
+    // 根据图片格式进行优化保存
     if (format === 'png') {
       await sharpInstance.png({ quality: 85 }).toFile(targetPath);
     } else if (format === 'webp') {
@@ -431,15 +520,19 @@ async function optimizeImage(sourcePath, targetPath) {
     } else if (format === 'gif') {
       await sharpInstance.gif().toFile(targetPath);
     } else {
+      // 默认转换为JPEG格式，渐进式加载
       await sharpInstance.jpeg({ quality: 85, progressive: true }).toFile(targetPath);
     }
   } catch (error) {
+    // 如果优化失败，直接复制原始文件
     console.error('图片优化失败，复制原始文件:', error.message);
     fs.copyFileSync(sourcePath, targetPath);
   }
 }
 
-// 公开API路由
+// ========== 公开API路由（不需要登录即可访问）==========
+
+// 获取首页横幅数据
 app.get('/api/public/hero', (req, res) => {
   res.json(data.hero || {});
 });
@@ -467,10 +560,11 @@ app.get('/api/public/news', (req, res) => {
 
 app.get('/api/public/contact', (req, res) => {
   const contactData = {
-    address: data.company.address || data.contact.address || '',
-    phone: data.company.phone || data.contact.phone || '',
-    email: data.company.email || data.contact.email || '',
-    hours: data.company.hours || data.contact.hours || ''
+    address: data.contact.address || data.company.address || '',
+    phone: data.contact.phone || data.company.phone || '',
+    email: data.contact.email || data.company.email || '',
+    hours: data.contact.hours || data.company.hours || '',
+    banner_bg: data.contact.banner_bg || ''
   };
   res.json(contactData);
 });
@@ -936,8 +1030,17 @@ app.get('/api/admin/hero', authenticateToken, (req, res) => {
 });
 
 app.put('/api/admin/hero', authenticateToken, (req, res) => {
-  const { title, subtitle, description, image_url } = req.body;
-  data.hero = { title, subtitle, description, image_url };
+  const { title, subtitle, description, images,
+    title_font, title_font_size, title_font_color, title_font_weight, title_font_style, title_text_decoration, title_text_align,
+    subtitle_font, subtitle_font_size, subtitle_font_color, subtitle_font_weight, subtitle_font_style, subtitle_text_decoration, subtitle_text_align,
+    description_font, description_font_size, description_font_color, description_font_weight, description_font_style, description_text_decoration, description_text_align
+  } = req.body;
+  data.hero = { 
+    title, subtitle, description, images: Array.isArray(images) ? images : [],
+    title_font, title_font_size, title_font_color, title_font_weight, title_font_style, title_text_decoration, title_text_align,
+    subtitle_font, subtitle_font_size, subtitle_font_color, subtitle_font_weight, subtitle_font_style, subtitle_text_decoration, subtitle_text_align,
+    description_font, description_font_size, description_font_color, description_font_weight, description_font_style, description_text_decoration, description_text_align
+  };
   saveData();
   res.json({ success: true, message: '更新成功' });
 });
@@ -948,8 +1051,8 @@ app.get('/api/admin/about', authenticateToken, (req, res) => {
 });
 
 app.put('/api/admin/about', authenticateToken, (req, res) => {
-  const { title, description, advantages, stats, milestones, image_url } = req.body;
-  data.about = { ...data.about, title, description, advantages, stats, milestones, image_url };
+  const { title, description, advantages, stats, milestones, image_url, banner_bg } = req.body;
+  data.about = { ...data.about, title, description, advantages, stats, milestones, image_url, banner_bg };
   saveData();
   res.json({ success: true, message: '更新成功' });
 });
@@ -1088,7 +1191,7 @@ app.get('/api/admin/news', authenticateToken, (req, res) => {
 });
 
 app.post('/api/admin/news', authenticateToken, (req, res) => {
-  const { title, category, date, excerpt, icon, content, image_url, images } = req.body;
+  const { title, category, date, excerpt, icon, content, image_url, images, views } = req.body;
   const newNews = {
     id: Date.now(),
     title,
@@ -1098,7 +1201,8 @@ app.post('/api/admin/news', authenticateToken, (req, res) => {
     icon: icon || 'Newspaper',
     content: content || '',
     image_url: image_url || '',
-    images: images || []
+    images: images || [],
+    views: views || 0
   };
   data.news.push(newNews);
   saveData();
@@ -1107,7 +1211,7 @@ app.post('/api/admin/news', authenticateToken, (req, res) => {
 
 app.put('/api/admin/news/:id', authenticateToken, (req, res) => {
   const { id } = req.params;
-  const { title, category, date, excerpt, icon, content, image_url, images } = req.body;
+  const { title, category, date, excerpt, icon, content, image_url, images, views } = req.body;
   
   const index = data.news.findIndex(n => n.id === parseInt(id));
   if (index !== -1) {
@@ -1120,7 +1224,8 @@ app.put('/api/admin/news/:id', authenticateToken, (req, res) => {
       icon: icon || 'Newspaper',
       content: content || '',
       image_url: image_url || '',
-      images: images || []
+      images: images || [],
+      views: views !== undefined ? views : data.news[index].views
     };
     saveData();
     res.json({ success: true, message: '更新成功' });
@@ -1152,8 +1257,8 @@ app.get('/api/admin/contact', authenticateToken, (req, res) => {
 });
 
 app.put('/api/admin/contact', authenticateToken, (req, res) => {
-  const { address, phone, email, hours } = req.body;
-  data.contact = { address, phone, email, hours };
+  const { address, phone, email, hours, banner_bg } = req.body;
+  data.contact = { address, phone, email, hours, banner_bg };
   saveData();
   res.json({ success: true, message: '更新成功' });
 });
@@ -1176,8 +1281,8 @@ app.get('/api/admin/technology', authenticateToken, (req, res) => {
 });
 
 app.put('/api/admin/technology', authenticateToken, (req, res) => {
-  const { title, subtitle, image_url, staff, patents, qualified, support, intelligent_desc, research_desc, precision_desc, testing_desc } = req.body;
-  data.technology = { title, subtitle, image_url, staff, patents, qualified, support, intelligent_desc, research_desc, precision_desc, testing_desc };
+  const { title, subtitle, image_url, staff, patents, qualified, support, intelligent_desc, research_desc, precision_desc, testing_desc, sections } = req.body;
+  data.technology = { title, subtitle, image_url, staff, patents, qualified, support, intelligent_desc, research_desc, precision_desc, testing_desc, sections };
   saveData();
   res.json({ success: true, message: '更新成功' });
 });
@@ -1200,8 +1305,8 @@ app.get('/api/admin/homepage', authenticateToken, (req, res) => {
 });
 
 app.put('/api/admin/homepage', authenticateToken, (req, res) => {
-  const { featured_products_count, features_count, news_count, products_bg, about_image } = req.body;
-  data.homepage = { featured_products_count, features_count, news_count, products_bg, about_image };
+  const { featured_products_count, features_count, news_count, products_bg, about_image, technology_bg, news_bg, about_bg, contact_bg } = req.body;
+  data.homepage = { featured_products_count, features_count, news_count, products_bg, about_image, technology_bg, news_bg, about_bg, contact_bg };
   saveData();
   res.json({ success: true, message: '更新成功' });
 });
@@ -1491,6 +1596,18 @@ app.post('/api/admin/validate', authenticateToken, (req, res) => {
   }
   
   res.json({ valid: errors.length === 0, errors });
+});
+
+app.use(express.static(join(__dirname, '../dist'), {
+  maxAge: '1d',
+  etag: false,
+}));
+
+app.get('*', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  res.sendFile(join(__dirname, '../dist', 'index.html'));
 });
 
 app.listen(PORT, () => {

@@ -11,10 +11,13 @@
     "title": "河北隆头旺橡塑制品有限公司",
     "subtitle": "专业橡塑制品制造商",
     "description": "河北隆头旺橡塑制品有限公司专注于高品质橡胶塑料制品的研发、生产与销售，为工业领域提供全方位的解决方案。",
-    "image_url": "/uploads/1782365173686-222916129.jpg"
+    "images": [
+      "/uploads/1782460357194-949653686.png",
+      "/uploads/1782460360295-779545970.png"
+    ]
   },
   "about": {
-    "title": "关于隆头旺橡塑",
+    "title": "河北隆头旺橡塑制品有限公司",
     "description": "河北隆头旺橡塑制品有限公司成立于2003年，是一家专业从事橡胶塑料制品研发、生产和销售的高新技术企业。公司位于河北省，地理位置优越，交通便利。公司拥有先进的生产设备和专业的研发团队，产品广泛应用于机械制造、汽车、化工、建筑等多个领域。我们始终坚持\"品质第一、客户至上\"的经营理念，致力于为客户提供高品质的产品和优质的服务。",
     "advantages": [
       "专业研发团队，持续技术创新",
@@ -23,55 +26,7 @@
       "ISO9001质量认证企业",
       "产品远销国内外市场"
     ],
-    "stats": [
-      {
-        "icon": "Briefcase",
-        "value": "20+",
-        "label": "年经验"
-      },
-      {
-        "icon": "Users",
-        "value": "200+",
-        "label": "员工"
-      },
-      {
-        "icon": "Globe",
-        "value": "30+",
-        "label": "国家"
-      },
-      {
-        "icon": "TrendingUp",
-        "value": "5亿",
-        "label": "年产值"
-      }
-    ],
-    "milestones": [
-      {
-        "year": "2003",
-        "title": "公司成立",
-        "desc": "河北隆头旺橡塑制品有限公司正式成立"
-      },
-      {
-        "year": "2008",
-        "title": "技术突破",
-        "desc": "获得第一项专利技术，产品质量大幅提升"
-      },
-      {
-        "year": "2013",
-        "title": "规模扩大",
-        "desc": "新工厂建成投产，产能提升300%"
-      },
-      {
-        "year": "2018",
-        "title": "国际认证",
-        "desc": "通过ISO9001质量体系认证"
-      },
-      {
-        "year": "2023",
-        "title": "创新发展",
-        "desc": "引进自动化生产线，迈向智能制造"
-      }
-    ]
+    "image_url": ""
   },
   "products": [
     {
@@ -90,7 +45,9 @@
       "status": "published",
       "image_verified": true,
       "images": [
-        "/uploads/1782355911393-333315996.jpg"
+        "/uploads/1782355911393-333315996.jpg",
+        "/uploads/1782394363324-950984281.png",
+        "/uploads/1782456596624-910571589.jpg"
       ],
       "image_url": "/uploads/1782355911393-333315996.jpg"
     },
@@ -177,6 +134,24 @@
       "sort_order": 5,
       "status": "published",
       "image_verified": true
+    },
+    {
+      "id": 1782394216760,
+      "name": "哇咔咔",
+      "category": "rubber",
+      "description": "111",
+      "price": "55555",
+      "features": [
+        "好"
+      ],
+      "icon": "Package",
+      "image_url": "/uploads/1782394205814-239444721.jpg",
+      "images": [
+        "/uploads/1782394209455-586957889.jpg"
+      ],
+      "sort_order": 7,
+      "status": "published",
+      "image_verified": true
     }
   ],
   "features": [
@@ -224,11 +199,12 @@
       "date": "2024-01-15",
       "excerpt": "公司于近日成功举办新产品发布会，推出了一系列高性能橡胶密封件产品，受到业界广泛关注。",
       "icon": "Newspaper",
-      "content": "隆头旺橡塑新产品发布会圆满成功\n\n公司于近日成功举办新产品发布会，推出了一系列高性能橡胶密封件产品，受到业界广泛关注。\n",
+      "content": "隆头旺橡塑新产品发布会圆满成功\n\n公司于近日成功举办新产品发布会，推出了一系列高性能橡胶密封件产品，受到业界广泛关注。\n\n<img src=\"/uploads/1782451508199-754882439.jpg\" alt=\"新闻图片\" style=\"max-width:100%;height:auto;\" />",
       "image_url": "/uploads/1782372191793-957250218.jpg",
       "images": [
         "/uploads/1782372954843-375827627.jpg"
-      ]
+      ],
+      "views": 1234
     },
     {
       "id": 2,
@@ -236,7 +212,8 @@
       "category": "资质认证",
       "date": "2024-01-10",
       "excerpt": "经过严格审核，公司顺利通过ISO 9001质量管理体系认证复审，标志着公司质量管理水平再上新台阶。",
-      "icon": "FileText"
+      "icon": "FileText",
+      "views": 856
     },
     {
       "id": 3,
@@ -244,7 +221,8 @@
       "category": "行业资讯",
       "date": "2024-01-05",
       "excerpt": "随着工业自动化的发展，橡胶制品行业正朝着智能化、绿色化方向快速发展。",
-      "icon": "AlertCircle"
+      "icon": "AlertCircle",
+      "views": 2341
     },
     {
       "id": 4,
@@ -252,24 +230,29 @@
       "category": "企业动态",
       "date": "2023-12-28",
       "excerpt": "公司与XX企业签署战略合作协议，共同推动橡塑行业技术创新与发展。",
-      "icon": "MessageSquare"
+      "icon": "MessageSquare",
+      "views": 678
     }
   ],
   "contact": {
-    "address": "河北省衡水市景县工业园区",
-    "phone": "400-888-8888",
-    "email": "contact@longtouwang.com",
+    "address": "测试地址测试地址测试地址测试地址测试地址测",
+    "phone": "8888-8888",
+    "email": "123@longtouwang.com",
     "hours": "周一至周六 8:00-18:00"
   },
   "company": {
-    "name": "河北隆头旺橡塑制品有限公司",
-    "slogan": "HEBEI LONGTOUWANG RUBBER",
-    "logo_url": "/uploads/logo.png"
+    "name": "隆头旺橡塑",
+    "slogan": "LONGTOUWANG RUBBER",
+    "logo_url": "/uploads/1782458107424-841591740.jpg",
+    "address": "河北省衡水市景县工业园区",
+    "phone": "123456789",
+    "email": "123456@longtouwang.com",
+    "hours": "周一至周六 8:00-18:00"
   },
   "technology": {
     "title": "技术实力主标题",
     "subtitle": "技术实力副标题",
-    "image_url": "/uploads/1782365314168-495629026.jpg",
+    "image_url": "/uploads/1782458902515-136239514.jpg",
     "staff": "50",
     "patents": "1",
     "qualified": "100%",
@@ -288,10 +271,7 @@
     "icp": "12138"
   },
   "homepage": {
-    "featured_products_count": 3,
-    "features_count": 6,
-    "news_count": 3,
-    "products_bg": "",
-    "about_image": ""
+    "about_bg": "/uploads/1782464964483-88884284.png",
+    "contact_bg": "/uploads/1782465001081-552161499.png"
   }
 }
